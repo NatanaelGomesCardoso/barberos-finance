@@ -1,9 +1,9 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import AppShell from '../components/layout/AppShell'
-import { modules } from '../data/demoData'
+import { createDemoStateForFilters, defaultDemoFilters, modules } from '../data/demoData'
 import { getDemoFinancialSummary } from '../utils/demoCalculations'
-import type { ModuleKey } from '../types'
+import type { DemoFilters, ModuleKey } from '../types'
 import { useDemoStore } from '../state/useDemoStore'
 
 const DashboardView = lazy(() => import('../pages/DashboardView'))
@@ -13,28 +13,75 @@ const ChairsModule = lazy(() => import('../modules/chairs/ChairsModule'))
 const CommissionsModule = lazy(() => import('../modules/commissions/CommissionsModule'))
 const ScheduleBonusModule = lazy(() => import('../modules/scheduleBonus/ScheduleBonusModule'))
 const CashFlowModule = lazy(() => import('../modules/cashFlow/CashFlowModule'))
+const filtersStorageKey = 'barberos-finance-filters-v1'
+
+function readFilters(): DemoFilters {
+  if (typeof window === 'undefined') {
+    return defaultDemoFilters
+  }
+
+  try {
+    const saved = window.localStorage.getItem(filtersStorageKey)
+
+    return saved ? { ...defaultDemoFilters, ...JSON.parse(saved) } : defaultDemoFilters
+  } catch {
+    return defaultDemoFilters
+  }
+}
+
+function formatSyncTime(date: Date) {
+  return date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 function App() {
   const [activeModule, setActiveModule] = useState<ModuleKey>('overview')
-  const { state, setState, resetDemo } = useDemoStore()
+  const [filters, setFilters] = useState<DemoFilters>(() => readFilters())
+  const [lastSyncLabel, setLastSyncLabel] = useState(() => formatSyncTime(new Date()))
+  const { state, setState } = useDemoStore()
   const summary = useMemo(() => getDemoFinancialSummary(state), [state])
+  const resetCurrentScenario = (nextFilters = filters) => {
+    setState(createDemoStateForFilters(nextFilters))
+    setLastSyncLabel(formatSyncTime(new Date()))
+  }
+
+  const updateFilters = (nextFilters: DemoFilters) => {
+    setFilters(nextFilters)
+    window.localStorage.setItem(filtersStorageKey, JSON.stringify(nextFilters))
+    resetCurrentScenario(nextFilters)
+  }
+
+  const clearFocusAndScenario = () => {
+    updateFilters(defaultDemoFilters)
+    setActiveModule('overview')
+  }
 
   const content = {
-    overview: <DashboardView state={state} summary={summary} onSelectModule={setActiveModule} />,
+    overview: (
+      <DashboardView
+        filters={filters}
+        state={state}
+        summary={summary}
+        onSelectModule={setActiveModule}
+      />
+    ),
     management: (
       <ManagementView
+        filters={filters}
         state={state}
         summary={summary}
         setState={setState}
         onSelectModule={setActiveModule}
-        resetDemo={resetDemo}
+        resetDemo={resetCurrentScenario}
       />
     ),
-    costs: <CostsModule state={state} setState={setState} resetDemo={resetDemo} />,
-    chairs: <ChairsModule state={state} setState={setState} resetDemo={resetDemo} />,
-    commissions: <CommissionsModule state={state} setState={setState} resetDemo={resetDemo} />,
-    scheduleBonus: <ScheduleBonusModule state={state} setState={setState} resetDemo={resetDemo} />,
-    cashFlow: <CashFlowModule state={state} setState={setState} resetDemo={resetDemo} />,
+    costs: <CostsModule state={state} setState={setState} resetDemo={resetCurrentScenario} />,
+    chairs: <ChairsModule state={state} setState={setState} resetDemo={resetCurrentScenario} />,
+    commissions: <CommissionsModule state={state} setState={setState} resetDemo={resetCurrentScenario} />,
+    scheduleBonus: <ScheduleBonusModule state={state} setState={setState} resetDemo={resetCurrentScenario} />,
+    cashFlow: <CashFlowModule state={state} setState={setState} resetDemo={resetCurrentScenario} />,
   } satisfies Record<ModuleKey, ReactNode>
 
   const active = modules.find((module) => module.key === activeModule) ?? modules[0]
@@ -44,7 +91,12 @@ function App() {
       activeModule={activeModule}
       activeTitle={active.label}
       activeDescription={active.description}
+      filters={filters}
+      lastSyncLabel={lastSyncLabel}
       modules={modules}
+      onChangeFilters={updateFilters}
+      onRefreshScenario={() => resetCurrentScenario()}
+      onClearScenario={clearFocusAndScenario}
       onSelectModule={setActiveModule}
       onOpenDashboard={() => setActiveModule('overview')}
       onOpenManagement={() => setActiveModule('management')}

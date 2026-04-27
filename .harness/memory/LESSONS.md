@@ -11,3 +11,4 @@ Este arquivo guarda lições operacionais do BarberOS Finance.
 - Quando imagem premium entrega melhor material, luz e profundidade que SVG, usar imagem otimizada em WebP e manter fonte PNG para edição.
 - Cadeira, cena ou ambientação premium deve entrar como parte do layout, com máscara/gradiente/overlay, nunca como card solto com borda seca.
 - Assets devem ser escolhidos por resultado visual, performance e manutenção; não usar todos à força.
+- Em produto final, todo botão, filtro ou opção visível precisa ter ação clara, estado persistente ou navegação real. Controle decorativo deve virar funcionalidade, ser absorvido pelo layout ou sair.

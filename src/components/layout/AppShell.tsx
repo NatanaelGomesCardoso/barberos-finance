@@ -1,8 +1,19 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { CalendarDays, ChevronRight, SlidersHorizontal, Sparkles, TimerReset, X } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronRight,
+  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  SlidersHorizontal,
+  Sparkles,
+  TimerReset,
+  X,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { ModuleKey, NavModule } from '../../types'
+import type { DemoFilters, ModuleKey, NavModule } from '../../types'
+import { periodScenarios, unitScenarios } from '../../data/demoData'
 import appBackground from '../../assets/premium/barberos-app-background-grid.webp'
 import goldEmblem from '../../assets/premium/barberos-gold-emblem-alpha.webp'
 import heroBanner from '../../assets/premium/barberos-hero-banner-ambient.webp'
@@ -12,7 +23,12 @@ interface AppShellProps {
   activeModule: ModuleKey
   activeTitle: string
   activeDescription: string
+  filters: DemoFilters
+  lastSyncLabel: string
   modules: NavModule[]
+  onChangeFilters: (filters: DemoFilters) => void
+  onRefreshScenario: () => void
+  onClearScenario: () => void
   onSelectModule: (module: ModuleKey) => void
   onOpenDashboard: () => void
   onOpenManagement: () => void
@@ -23,20 +39,24 @@ export default function AppShell({
   activeModule,
   activeTitle,
   activeDescription,
+  filters,
+  lastSyncLabel,
   modules,
+  onChangeFilters,
+  onRefreshScenario,
+  onClearScenario,
   onSelectModule,
   onOpenDashboard,
   onOpenManagement,
   children,
 }: AppShellProps) {
-  const [unit, setUnit] = useState('Classic Cut Centro')
-  const [period, setPeriod] = useState('Abril 2026')
+  const [isSidebarCompact, setIsSidebarCompact] = useState(false)
   const shouldReduceMotion = useReducedMotion()
   const businessModules = modules.filter(
     (module) => module.key !== 'overview' && module.key !== 'management',
   )
   const isDashboard = activeModule === 'overview'
-  const isManagement = !isDashboard
+  const isManagement = activeModule === 'management'
 
   return (
     <div
@@ -49,7 +69,11 @@ export default function AppShell({
       }}
     >
       <div className="mx-auto flex min-h-screen w-full max-w-[1368px] flex-col lg:flex-row">
-        <aside className="relative isolate overflow-hidden border-b border-white/10 bg-obsidian-950/92 px-4 py-3 shadow-[18px_0_60px_rgba(0,0,0,0.34)] backdrop-blur-xl lg:sticky lg:top-0 lg:h-screen lg:w-[204px] lg:border-b-0 lg:border-r lg:px-3 lg:py-4 xl:w-[214px]">
+        <aside
+          className={`relative isolate overflow-hidden border-b border-white/10 bg-obsidian-950/92 px-4 py-3 shadow-[18px_0_60px_rgba(0,0,0,0.34)] backdrop-blur-xl transition-[width] duration-300 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r lg:px-3 lg:py-4 ${
+            isSidebarCompact ? 'lg:w-[88px]' : 'lg:w-[204px] xl:w-[214px]'
+          }`}
+        >
           <div className="pointer-events-none absolute inset-0 -z-20 hidden bg-[linear-gradient(180deg,rgba(13,16,15,0.98),rgba(7,8,7,0.92)_38%,rgba(7,8,7,0.48)_100%)] lg:block" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-[360px] lg:block" aria-hidden="true">
             <img
@@ -66,13 +90,15 @@ export default function AppShell({
             <button
               type="button"
               onClick={() => onSelectModule('overview')}
-              className="relative z-10 flex min-w-0 items-center gap-3 rounded-lg text-left transition hover:opacity-90"
+              className={`relative z-10 flex min-w-0 items-center gap-3 rounded-lg text-left transition hover:opacity-90 ${
+                isSidebarCompact ? 'lg:justify-center' : ''
+              }`}
               aria-label="Abrir painel geral"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-brass-400/35 bg-black/45 shadow-brass">
                 <img src={goldEmblem} alt="" className="h-7 w-7 object-contain" aria-hidden="true" />
               </span>
-              <span className="min-w-0">
+              <span className={`min-w-0 ${isSidebarCompact ? 'lg:hidden' : ''}`}>
                 <span className="block text-sm font-semibold uppercase leading-4 tracking-[0.02em] text-stone-50">
                   BarberOS
                 </span>
@@ -82,13 +108,20 @@ export default function AppShell({
               </span>
             </button>
 
-            <div className="relative z-10 hidden items-center gap-2 rounded-lg border border-brass-300/20 bg-brass-300/10 px-3 py-2 text-[11px] font-medium text-brass-200 sm:flex lg:mt-5 lg:flex">
+            <button
+              type="button"
+              onClick={onOpenManagement}
+              className={`relative z-10 hidden items-center gap-2 rounded-lg border border-brass-300/20 bg-brass-300/10 px-3 py-2 text-[11px] font-medium text-brass-200 transition hover:border-brass-300/40 hover:bg-brass-300/14 sm:flex lg:mt-5 lg:flex ${
+                isSidebarCompact ? 'lg:mx-auto lg:w-10 lg:justify-center lg:px-0' : ''
+              }`}
+              aria-label="Abrir operação simulada"
+            >
               <Sparkles size={15} />
-              Operação simulada
-            </div>
+              <span className={isSidebarCompact ? 'lg:hidden' : ''}>Operação simulada</span>
+            </button>
           </div>
 
-          <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 lg:mt-6">
+          <div className={`relative z-10 mt-4 grid grid-cols-2 gap-2 lg:mt-6 ${isSidebarCompact ? 'lg:grid-cols-1' : ''}`}>
             <button
               type="button"
               onClick={onOpenDashboard}
@@ -96,10 +129,11 @@ export default function AppShell({
                 isDashboard
                   ? 'border-brass-300/46 bg-brass-300/13 text-stone-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                   : 'border-white/8 bg-white/[0.032] text-stone-400 hover:border-white/18 hover:text-stone-100'
-              }`}
+              } ${isSidebarCompact ? 'lg:grid lg:h-11 lg:place-items-center lg:px-0' : ''}`}
             >
-              <span className="block text-sm font-semibold">Dashboard</span>
-              <span className="block text-[11px] text-stone-500">Visualização</span>
+              <LayoutDashboard className={`hidden ${isSidebarCompact ? 'lg:block' : ''}`} size={17} />
+              <span className={`block text-sm font-semibold ${isSidebarCompact ? 'lg:hidden' : ''}`}>Dashboard</span>
+              <span className={`block text-[11px] text-stone-500 ${isSidebarCompact ? 'lg:hidden' : ''}`}>Visualização</span>
             </button>
             <button
               type="button"
@@ -108,10 +142,11 @@ export default function AppShell({
                 isManagement
                   ? 'border-brass-300/46 bg-brass-300/13 text-stone-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                   : 'border-white/8 bg-white/[0.032] text-stone-400 hover:border-white/18 hover:text-stone-100'
-              }`}
+              } ${isSidebarCompact ? 'lg:grid lg:h-11 lg:place-items-center lg:px-0' : ''}`}
             >
-              <span className="block text-sm font-semibold">Gestão</span>
-              <span className="block text-[11px] text-stone-500">Editar dados</span>
+              <SlidersHorizontal className={`hidden ${isSidebarCompact ? 'lg:block' : ''}`} size={17} />
+              <span className={`block text-sm font-semibold ${isSidebarCompact ? 'lg:hidden' : ''}`}>Gestão</span>
+              <span className={`block text-[11px] text-stone-500 ${isSidebarCompact ? 'lg:hidden' : ''}`}>Editar dados</span>
             </button>
           </div>
 
@@ -129,9 +164,10 @@ export default function AppShell({
                     isActive
                       ? 'border-brass-300/42 bg-brass-300/12 text-stone-50 shadow-[0_14px_36px_rgba(0,0,0,0.28)]'
                       : 'border-white/8 bg-black/24 text-stone-400 hover:border-white/18 hover:bg-white/[0.055] hover:text-stone-100'
-                  }`}
+                  } ${isSidebarCompact ? 'lg:justify-center lg:px-0' : ''}`}
+                  title={module.label}
                 >
-                  <span className="flex min-w-0 items-center gap-3">
+                  <span className={`flex min-w-0 items-center gap-3 ${isSidebarCompact ? 'lg:min-w-0' : ''}`}>
                     <span
                       className="grid h-9 w-9 shrink-0 place-items-center rounded-md border"
                       style={{
@@ -142,7 +178,7 @@ export default function AppShell({
                     >
                       <Icon size={18} strokeWidth={1.9} />
                     </span>
-                    <span className="min-w-0 lg:max-w-[118px]">
+                    <span className={`min-w-0 lg:max-w-[118px] ${isSidebarCompact ? 'lg:hidden' : ''}`}>
                       <span className="block truncate text-sm font-semibold lg:hidden">
                         {module.shortLabel}
                       </span>
@@ -155,7 +191,9 @@ export default function AppShell({
                     </span>
                   </span>
                   <ChevronRight
-                    className={`hidden shrink-0 transition lg:block ${isActive ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-60'}`}
+                    className={`hidden shrink-0 transition lg:block ${
+                      isSidebarCompact ? 'lg:hidden' : ''
+                    } ${isActive ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-60'}`}
                     size={16}
                   />
                 </button>
@@ -166,11 +204,11 @@ export default function AppShell({
           <div className="relative z-10 mt-6 hidden lg:block lg:min-h-[122px] xl:min-h-[150px]">
             <button
               type="button"
-              onClick={() => onSelectModule('overview')}
+              onClick={() => setIsSidebarCompact((current) => !current)}
               className="absolute bottom-0 left-1/2 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full border border-white/10 bg-black/40 text-stone-400 shadow-[0_10px_28px_rgba(0,0,0,0.35)] backdrop-blur transition hover:border-brass-300/35 hover:text-brass-300"
-              aria-label="Voltar ao painel geral"
+              aria-label={isSidebarCompact ? 'Expandir sidebar' : 'Compactar sidebar'}
             >
-              <ChevronRight size={16} className="rotate-180" />
+              {isSidebarCompact ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
             </button>
           </div>
         </aside>
@@ -202,39 +240,59 @@ export default function AppShell({
               <label className="flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-black/42 px-3 py-2 text-xs text-stone-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur">
                 <SlidersHorizontal size={15} className="shrink-0 text-brass-300" />
                 <select
-                  value={unit}
-                  onChange={(event) => setUnit(event.target.value)}
+                  value={filters.unit}
+                  onChange={(event) =>
+                    onChangeFilters({
+                      ...filters,
+                      unit: event.target.value as DemoFilters['unit'],
+                    })
+                  }
                   className="min-w-0 flex-1 bg-transparent text-stone-200 outline-none"
                   aria-label="Unidade"
                 >
-                  <option>Classic Cut Centro</option>
-                  <option>BarberOS Prime</option>
-                  <option>Unidade Aracaju</option>
+                  {unitScenarios.map((unit) => (
+                    <option key={unit.id} value={unit.id}>
+                      {unit.label}
+                    </option>
+                  ))}
                 </select>
               </label>
 
               <label className="flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-black/42 px-3 py-2 text-xs text-stone-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur">
                 <CalendarDays size={15} className="shrink-0 text-brass-300" />
                 <select
-                  value={period}
-                  onChange={(event) => setPeriod(event.target.value)}
+                  value={filters.period}
+                  onChange={(event) =>
+                    onChangeFilters({
+                      ...filters,
+                      period: event.target.value as DemoFilters['period'],
+                    })
+                  }
                   className="min-w-0 flex-1 bg-transparent text-stone-200 outline-none"
                   aria-label="Período"
                 >
-                  <option>Abril 2026</option>
-                  <option>Maio 2026</option>
-                  <option>Semana atual</option>
+                  {periodScenarios.map((period) => (
+                    <option key={period.id} value={period.id}>
+                      {period.label}
+                    </option>
+                  ))}
                 </select>
               </label>
 
               <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/42 px-3 py-2 text-xs text-stone-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur">
                 <TimerReset size={15} className="text-brass-300" />
-                <span>{shouldReduceMotion ? 'Movimento reduzido' : 'Atualização local'}</span>
                 <button
                   type="button"
-                  onClick={() => onSelectModule('overview')}
+                  onClick={onRefreshScenario}
+                  className="min-w-0 flex-1 truncate text-left transition hover:text-stone-100"
+                >
+                  {shouldReduceMotion ? 'Movimento reduzido' : `Recarregar ${lastSyncLabel}`}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClearScenario}
                   className="grid h-6 w-6 place-items-center rounded-full bg-white/8 text-stone-400 transition hover:text-stone-100"
-                  aria-label="Limpar foco"
+                  aria-label="Limpar cenário e foco"
                 >
                   <X size={13} />
                 </button>

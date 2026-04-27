@@ -10,12 +10,13 @@ import {
 import type { Dispatch, SetStateAction } from 'react'
 import KpiCard from '../components/ui/KpiCard'
 import ModuleCard from '../components/ui/ModuleCard'
-import { modules } from '../data/demoData'
-import type { DemoState, ModuleKey } from '../types'
+import { modules, periodScenarios, unitScenarios } from '../data/demoData'
+import type { DemoFilters, DemoState, ModuleKey } from '../types'
 import { getCommissionProjection } from '../utils/demoCalculations'
 import { formatCompactCurrency, formatCurrency, formatPercent } from '../utils/formatters'
 
 interface ManagementViewProps {
+  filters: DemoFilters
   state: DemoState
   summary: {
     revenue: number
@@ -35,6 +36,7 @@ interface ManagementViewProps {
 }
 
 export default function ManagementView({
+  filters,
   state,
   summary,
   setState,
@@ -50,6 +52,9 @@ export default function ManagementView({
   const productCost = state.variableCosts.find((item) => item.name === 'Produtos de atendimento')
   const rafaelCommission = state.commissions.find((person) => person.barber === 'Rafael')
   const saturdayCash = state.dailyCash.find((point) => point.day === 'Sab')
+  const activeUnit = unitScenarios.find((unit) => unit.id === filters.unit) ?? unitScenarios[0]
+  const activePeriod =
+    periodScenarios.find((period) => period.id === filters.period) ?? periodScenarios[0]
   const moduleMetrics: Partial<Record<ModuleKey, { metric: string; status: string }>> = {
     costs: { metric: formatCompactCurrency(summary.costs), status: 'Editar custos' },
     chairs: {
@@ -178,8 +183,8 @@ export default function ManagementView({
             <div>
               <h2 className="text-base font-semibold text-stone-50">Área de gestão</h2>
               <p className="mt-1 text-sm leading-5 text-stone-400">
-                Aqui ficam os controles que alimentam o dashboard executivo. As alterações são
-                salvas no navegador e recalculam os indicadores imediatamente.
+                Cenário ativo: {activeUnit.label}, {activePeriod.label}. As alterações são salvas no
+                navegador e recalculam os indicadores imediatamente.
               </p>
             </div>
             <button

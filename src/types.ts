@@ -11,6 +11,37 @@ export type ModuleKey =
 
 export type Trend = 'up' | 'down' | 'stable'
 
+export type UnitKey = 'classic' | 'prime' | 'aracaju'
+
+export type PeriodKey = 'abril-2026' | 'maio-2026' | 'semana-atual'
+
+export interface DemoFilters {
+  unit: UnitKey
+  period: PeriodKey
+}
+
+export interface DemoUnitScenario {
+  id: UnitKey
+  label: string
+  shortLabel: string
+  revenueMultiplier: number
+  costMultiplier: number
+  occupancyDelta: number
+  servicesMultiplier: number
+  targetMultiplier: number
+}
+
+export interface DemoPeriodScenario {
+  id: PeriodKey
+  label: string
+  shortLabel: string
+  revenueMultiplier: number
+  costMultiplier: number
+  occupancyDelta: number
+  servicesMultiplier: number
+  cashMultiplier: number
+}
+
 export interface NavModule {
   key: ModuleKey
   label: string

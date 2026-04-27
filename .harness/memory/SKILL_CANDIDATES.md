@@ -17,3 +17,4 @@ Este arquivo guarda padrões que podem virar skill depois de repetição real em
 - Saídas: análise de diferenças, plano de aproximação visual, assets separados quando necessário, UI ajustada, screenshots comparativos, checklist de fidelidade e validação responsiva.
 - Critérios: não tratar referência como inspiração solta; medir fidelidade subjetiva de 0 a 10; listar divergências restantes; corrigir até atingir qualidade aceitável ou declarar bloqueio real; aceitar imagens premium quando superiores a SVG; otimizar assets; respeitar mobile e performance.
 - Lição aplicada: cadeira e cenas premium devem ser integradas por composição visual, não jogadas em cards ou quadrados.
+- Extensão necessária: auditar botões, filtros e opções visíveis; cada controle deve navegar, recalcular, persistir estado ou ser removido. A validação deve incluir fluxo de clique e não apenas screenshot.

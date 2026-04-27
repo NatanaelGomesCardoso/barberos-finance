@@ -12,11 +12,85 @@ import type {
   ChairResult,
   CommissionRecord,
   CostItem,
+  DemoFilters,
+  DemoPeriodScenario,
   DailyCash,
   DemoState,
+  DemoUnitScenario,
   NavModule,
   WeeklyScaleDay,
 } from '../types'
+
+export const defaultDemoFilters: DemoFilters = {
+  unit: 'classic',
+  period: 'abril-2026',
+}
+
+export const unitScenarios: DemoUnitScenario[] = [
+  {
+    id: 'classic',
+    label: 'Classic Cut Centro',
+    shortLabel: 'Centro',
+    revenueMultiplier: 1,
+    costMultiplier: 1,
+    occupancyDelta: 0,
+    servicesMultiplier: 1,
+    targetMultiplier: 1,
+  },
+  {
+    id: 'prime',
+    label: 'BarberOS Prime',
+    shortLabel: 'Prime',
+    revenueMultiplier: 1.22,
+    costMultiplier: 1.14,
+    occupancyDelta: 8,
+    servicesMultiplier: 1.1,
+    targetMultiplier: 1.16,
+  },
+  {
+    id: 'aracaju',
+    label: 'Unidade Aracaju',
+    shortLabel: 'Aracaju',
+    revenueMultiplier: 0.9,
+    costMultiplier: 0.86,
+    occupancyDelta: -4,
+    servicesMultiplier: 0.94,
+    targetMultiplier: 0.9,
+  },
+]
+
+export const periodScenarios: DemoPeriodScenario[] = [
+  {
+    id: 'abril-2026',
+    label: 'Abril 2026',
+    shortLabel: 'Abril',
+    revenueMultiplier: 1,
+    costMultiplier: 1,
+    occupancyDelta: 0,
+    servicesMultiplier: 1,
+    cashMultiplier: 1,
+  },
+  {
+    id: 'maio-2026',
+    label: 'Maio 2026',
+    shortLabel: 'Maio',
+    revenueMultiplier: 1.08,
+    costMultiplier: 1.03,
+    occupancyDelta: 3,
+    servicesMultiplier: 1.06,
+    cashMultiplier: 1.09,
+  },
+  {
+    id: 'semana-atual',
+    label: 'Semana atual',
+    shortLabel: 'Semana',
+    revenueMultiplier: 0.32,
+    costMultiplier: 0.31,
+    occupancyDelta: 5,
+    servicesMultiplier: 0.34,
+    cashMultiplier: 0.36,
+  },
+]
 
 export const modules: NavModule[] = [
   {
@@ -158,4 +232,90 @@ export const initialDemoState: DemoState = {
   commissions,
   bonusTargets,
   dailyCash,
+}
+
+function roundMoney(value: number) {
+  return Math.round(value / 10) * 10
+}
+
+function clampPercent(value: number) {
+  return Math.min(100, Math.max(0, Math.round(value)))
+}
+
+function projectCommission(record: CommissionRecord) {
+  const commission = Math.round((record.revenue * record.commissionRate) / 100)
+
+  return {
+    ...record,
+    commission,
+    payout: record.revenue - commission,
+    status: record.revenue < 4200 || record.services < 76 ? 'Revisar meta' : 'A pagar',
+  }
+}
+
+function getUnitScenario(id: DemoFilters['unit']) {
+  return unitScenarios.find((scenario) => scenario.id === id) ?? unitScenarios[0]
+}
+
+function getPeriodScenario(id: DemoFilters['period']) {
+  return periodScenarios.find((scenario) => scenario.id === id) ?? periodScenarios[0]
+}
+
+export function createDemoStateForFilters(filters: DemoFilters): DemoState {
+  const unit = getUnitScenario(filters.unit)
+  const period = getPeriodScenario(filters.period)
+  const revenueScale = unit.revenueMultiplier * period.revenueMultiplier
+  const costScale = unit.costMultiplier * period.costMultiplier
+  const servicesScale = unit.servicesMultiplier * period.servicesMultiplier
+
+  const nextChairs = chairResults.map((chair) => {
+    const revenue = roundMoney(chair.revenue * revenueScale)
+    const monthlyCost = roundMoney(chair.monthlyCost * costScale)
+
+    return {
+      ...chair,
+      revenue,
+      monthlyCost,
+      occupancy: clampPercent(chair.occupancy + unit.occupancyDelta + period.occupancyDelta),
+      profit: revenue - monthlyCost,
+    }
+  })
+
+  const nextCommissions = commissions.map((person) => {
+    const chairRevenue = nextChairs.find((chair) => chair.barber === person.barber)?.revenue
+
+    return projectCommission({
+      ...person,
+      services: Math.max(0, Math.round(person.services * servicesScale)),
+      revenue: chairRevenue ?? roundMoney(person.revenue * revenueScale),
+    })
+  })
+
+  const nextBonusTargets = bonusTargets.map((target) => {
+    const current = nextChairs.find((chair) => chair.barber === target.barber)?.revenue ?? roundMoney(target.current * revenueScale)
+    const nextTarget = Math.max(1, roundMoney(target.target * unit.targetMultiplier))
+    const bonus = current >= nextTarget ? Math.max(280, Math.round(current * 0.067)) : 0
+
+    return {
+      ...target,
+      target: nextTarget,
+      current,
+      bonus,
+      presence: current >= nextTarget * 0.72 ? 'Completo' : 'Ajustar',
+      shift: current >= nextTarget ? 'Alta demanda' : current >= nextTarget * 0.72 ? 'Regular' : 'Baixa demanda',
+    }
+  })
+
+  return {
+    fixedCosts: fixedCosts.map((item) => ({ ...item, value: roundMoney(item.value * costScale) })),
+    variableCosts: variableCosts.map((item) => ({ ...item, value: roundMoney(item.value * costScale * period.cashMultiplier) })),
+    chairs: nextChairs,
+    commissions: nextCommissions,
+    bonusTargets: nextBonusTargets,
+    dailyCash: dailyCash.map((point) => ({
+      day: point.day,
+      entries: roundMoney(point.entries * revenueScale * period.cashMultiplier),
+      exits: roundMoney(point.exits * costScale * period.cashMultiplier),
+    })),
+  }
 }

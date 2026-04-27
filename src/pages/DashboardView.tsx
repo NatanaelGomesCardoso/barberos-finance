@@ -25,12 +25,13 @@ import {
 import ChartCard from '../components/ui/ChartCard'
 import KpiCard from '../components/ui/KpiCard'
 import ModuleCard from '../components/ui/ModuleCard'
-import { modules, recommendations } from '../data/demoData'
-import type { DemoState, ModuleKey } from '../types'
+import { modules, periodScenarios, recommendations, unitScenarios } from '../data/demoData'
+import type { DemoFilters, DemoState, ModuleKey } from '../types'
 import { getCashProjection } from '../utils/demoCalculations'
 import { formatCompactCurrency, formatCurrency, formatPercent } from '../utils/formatters'
 
 interface DashboardViewProps {
+  filters: DemoFilters
   state: DemoState
   summary: {
     revenue: number
@@ -57,7 +58,7 @@ const tooltipStyle = {
 const costColors = ['#d9a441', '#79818c', '#3f4752']
 type CashMode = 'diario' | 'semanal' | 'mensal'
 
-export default function DashboardView({ state, summary, onSelectModule }: DashboardViewProps) {
+export default function DashboardView({ filters, state, summary, onSelectModule }: DashboardViewProps) {
   const [cashMode, setCashMode] = useState<CashMode>('diario')
   const businessModules = modules.filter(
     (module) => module.key !== 'overview' && module.key !== 'management',
@@ -73,6 +74,12 @@ export default function DashboardView({ state, summary, onSelectModule }: Dashbo
     { name: 'Repasses', value: summary.barberPayout },
   ]
   const totalCostComposition = costComposition.reduce((sum, item) => sum + item.value, 0)
+  const activeUnit = unitScenarios.find((unit) => unit.id === filters.unit) ?? unitScenarios[0]
+  const activePeriod =
+    periodScenarios.find((period) => period.id === filters.period) ?? periodScenarios[0]
+  const healthScore = Math.round(
+    Math.min(100, Math.max(0, summary.margin * 0.9 + summary.averageOccupancy * 0.35 + summary.projectedCash / 700)),
+  )
   const chartData = useMemo(() => {
     if (cashMode === 'mensal') {
       return [
@@ -169,6 +176,43 @@ export default function DashboardView({ state, summary, onSelectModule }: Dashbo
           tone="gold"
           delta="+6,2%"
         />
+      </section>
+
+      <section className="executive-panel p-3.5">
+        <div className="relative z-10 grid gap-3 lg:grid-cols-[1.08fr_0.78fr_0.78fr_0.78fr]">
+          <div className="flex items-center gap-3 rounded-lg border border-brass-300/18 bg-brass-300/8 px-3 py-2.5">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-brass-300/30 bg-black/32 text-lg font-semibold text-brass-300">
+              {healthScore}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brass-300">
+                Pulso BarberOS
+              </p>
+              <p className="mt-0.5 text-sm text-stone-300">
+                {activeUnit.shortLabel} · {activePeriod.shortLabel} · decisão em modo executivo.
+              </p>
+            </div>
+          </div>
+
+          {[
+            ['Margem', formatPercent(summary.margin), 'costs' as ModuleKey],
+            ['Ocupação', formatPercent(summary.averageOccupancy), 'chairs' as ModuleKey],
+            ['Caixa', formatCompactCurrency(summary.projectedCash), 'cashFlow' as ModuleKey],
+          ].map(([label, value, module]) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onSelectModule(module as ModuleKey)}
+              className="group rounded-lg border border-white/10 bg-black/28 px-3 py-2.5 text-left transition hover:border-brass-300/35 hover:bg-white/[0.055]"
+            >
+              <span className="block text-[11px] uppercase tracking-[0.08em] text-stone-500">{label}</span>
+              <span className="mt-1 flex items-center justify-between gap-2 text-lg font-semibold text-stone-50">
+                {value}
+                <ArrowRight size={15} className="text-stone-500 transition group-hover:translate-x-0.5 group-hover:text-brass-300" />
+              </span>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.55fr_0.95fr]">

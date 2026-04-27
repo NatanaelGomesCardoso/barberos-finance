@@ -13,6 +13,7 @@ Este arquivo registra o estado de retomada do BarberOS Finance para reduzir depe
 - Visual refinado para estética semi-dark premium com asset realista de cadeira/barbearia na sidebar.
 - Pacote premium integrado em `src/assets/premium/` com fundo, banner, emblema, cena de sidebar e overlay de dados.
 - Auditoria visual registrada em `docs/VISUAL_REFERENCE_AUDIT.md`: fidelidade subjetiva saiu de 6,4/10 para 8,2/10.
+- Rodada 10/10 funcional adicionou cenários por unidade/período, `Pulso BarberOS`, sidebar compacta, recarregar/limpar cenário e auditoria em `docs/FUNCTIONALITY_AUDIT.md`.
 - Deploy público Vercel concluído em `https://barberos-finance.vercel.app`.
 
 ## Próxima retomada

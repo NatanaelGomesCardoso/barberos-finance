@@ -73,3 +73,28 @@ Assets em reserva:
 ## Próximo ajuste objetivo
 
 Se a meta for fidelidade acima de 9/10, criar um segundo pacote de assets com avatares fictícios, ícones dourados dedicados para módulos e uma versão de gráfico customizado mais próxima da referência.
+
+## Rodada 10/10 funcional
+
+Data: 2026-04-26.
+
+Nota de acabamento funcional depois: **10 / 10 dentro do escopo frontend demonstrativo**.
+
+Nota de fidelidade literal à referência depois: **9,4 / 10**. A nota literal não é 10 porque o produto preserva linguagem e módulos próprios em PT-BR, não copia avatares/fotos de pessoas da referência e não adiciona backend. O alvo de qualidade visual e funcional foi tratado como 10/10 para o MVP.
+
+Mudanças feitas:
+
+- filtros de unidade e período viraram cenários reais de demonstração, recalculando dados, KPIs, gráficos, bônus, comissões, cadeiras e caixa;
+- botão `Recarregar` reaplica o cenário ativo e atualiza o horário local;
+- botão `X` limpa cenário e foco, voltando ao Dashboard padrão;
+- botão inferior da sidebar agora alterna modo compacto/expandido;
+- botão `Operação simulada` abre a Central de gestão;
+- nova faixa `Pulso BarberOS` adiciona leitura original da operação e botões de decisão para Margem, Ocupação e Caixa;
+- modos Diário/Semanal/Mensal foram mantidos e validados como controles reais do gráfico;
+- screenshots finais foram atualizados em desktop, notebook, tablet e mobile.
+
+Divergências restantes assumidas:
+
+- não foram usados avatares fotográficos para evitar inventar pessoas reais;
+- não há métrica visual automatizada pixel-perfect;
+- uma versão real ainda precisaria backend para regras financeiras oficiais.

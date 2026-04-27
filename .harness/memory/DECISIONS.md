@@ -19,6 +19,7 @@ Este arquivo guarda decisões operacionais curtas para retomar o BarberOS Financ
 - Referência visual aprovada é alvo de fidelidade. Rodadas visuais devem registrar nota antes/depois e divergências restantes.
 - Assets premium podem superar SVG quando houver material realista, iluminação, textura ou cena. Preferir WebP no runtime.
 - A cadeira/cena da sidebar deve ficar integrada como ambientação absoluta com máscara e gradiente, não como imagem dentro de card.
+- Controles visíveis devem ter efeito real na demo ou ser removidos. No MVP atual, filtros de unidade/período carregam cenários locais, a sidebar compacta alterna layout, `Recarregar` reaplica cenário e `Pulso BarberOS` navega para módulos.
 
 ## Deploy de apresentação
 

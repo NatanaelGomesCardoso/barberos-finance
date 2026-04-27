@@ -16,6 +16,8 @@ Este repositório não implementa produto financeiro real. Ele é uma demo front
 
 - Dashboard executivo com KPIs, gráfico de receita/caixa, composição de custos, ranking e alertas.
 - Central de gestão para editar dados fictícios e recalcular a demo no navegador.
+- Cenários funcionais por unidade e período, recalculando a simulação local.
+- Pulso executivo com atalhos de decisão para margem, ocupação e caixa.
 - Custo fixo e variável.
 - Custo por cadeira.
 - Comissionamento.
@@ -64,6 +66,12 @@ Os assets oficiais ficam em `src/assets/premium/`. O app usa WebP no runtime e m
 A cadeira/cena da sidebar é uma imagem premium integrada como ambientação com máscara, gradiente e opacidade. Ela não deve voltar a ser card, banner solto ou quadrado com borda.
 
 Detalhes em `docs/ASSET_GUIDE.md` e `docs/VISUAL_REFERENCE_AUDIT.md`.
+
+## Funcionalidade dos controles
+
+Todos os botões e opções visíveis foram tratados como superfície funcional da demo. Filtros, atalhos, modos de gráfico, sidebar compacta, módulos, ajustes rápidos, inputs, ranges e botões de restauração têm efeito real no estado local.
+
+Auditoria: `docs/FUNCTIONALITY_AUDIT.md`.
 
 ## Segurança e limites do MVP
 
