@@ -1,0 +1,31 @@
+version: "0.2"
+mode: "local-first"
+orchestration:
+  auto_drive_profile: "auto-drive-full-global"
+  auto_drive_default: true
+  auto_drive_scope: "project"
+  sdd_first: true
+  tdd_required_for_code_changes: false
+  security_review_required: true
+  learning_update_after_complex_work: true
+  skill_candidate_after_reusable_pattern: true
+  knowledge_externalization_required: true
+memory_paths:
+  project: ".specs/project"
+  features: ".specs/features"
+  operational: ".harness/memory"
+  runtime: ".harness/runtime"
+  reports: ".harness/reports"
+project_topologies:
+  - "web-next"
+security:
+  secrets_in_frontend: false
+  critical_rules_in_frontend: false
+  require_server_side_validation: true
+  prefer_mature_dependencies: true
+knowledge:
+  operational_memory_required: true
+  permanent_memory_required_for_durable_knowledge: true
+  second_brain_system: "obsidian"
+  second_brain_config: ".harness/config/knowledge.yaml"
+  second_brain_status: "connected-locally-with-light-automation"

@@ -1,0 +1,70 @@
+version: "0.4"
+scope_root: "/home/natan/code"
+project_name: "barberos-finance"
+mode: "global-vault-outside-repo-with-atlas-and-full-cycle-capture"
+operational_memory:
+  owner: "repo"
+  required: true
+  paths:
+    - ".specs/"
+    - ".harness/memory/"
+    - ".harness/reports/"
+permanent_memory:
+  system: "obsidian"
+  enabled: true
+  vault_path: "/mnt/d/Obsidian/_brain"
+  seed_vault_path: "second-brain"
+  reference_vault_path: "second-brain"
+  project_note_path: "/mnt/d/Obsidian/_brain/10-Projetos/Projeto - Barberos Finance.md"
+  graph_view_naming_rule: "Nome curto, em português e sem data no título."
+  categories:
+    inbox: "00-Entrada"
+    indexes: "01-Mapas"
+    project: "10-Projetos"
+    run: "20-Execucoes"
+    implementation: "30-Implementacoes"
+    file_change: "31-Arquivos-e-Mudancas"
+    idea: "40-Ideias"
+    concept: "50-Conceitos"
+    service: "55-Servicos"
+    architecture: "60-Arquitetura"
+    decision: "61-Decisoes"
+    lesson: "70-Licoes-e-Casos"
+    case: "70-Licoes-e-Casos"
+    troubleshooting: "72-Diagnosticos"
+    skill_candidate: "80-Skills-e-Padroes"
+    mcp: "90-Ferramentas-e-MCPs"
+    personalization: "91-Regras-e-Preferencias"
+    archive: "99-Arquivo"
+    templates: "98-Templates"
+  note_types:
+    project:
+      folder: "10-Projetos"
+      template: "bloco-de-conhecimento.md"
+    run:
+      folder: "20-Execucoes"
+      template: "bloco-de-conhecimento.md"
+    implementation:
+      folder: "30-Implementacoes"
+      template: "bloco-de-conhecimento.md"
+    decision:
+      folder: "61-Decisoes"
+      template: "bloco-de-conhecimento.md"
+    lesson:
+      folder: "70-Licoes-e-Casos"
+      template: "bloco-de-conhecimento.md"
+local_retrieval:
+  index_root: ".harness/runtime/knowledge"
+  supported_extensions:
+    - ".md"
+    - ".txt"
+    - ".yaml"
+    - ".yml"
+  repo_paths:
+    - "README.md"
+    - "docs/"
+    - ".specs/"
+    - ".harness/memory/"
+  outputs:
+    jsonl_index: ".harness/runtime/knowledge/index.jsonl"
+    tsv_index: ".harness/runtime/knowledge/index.tsv"

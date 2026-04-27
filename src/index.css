@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #f4efe5;
+  background: #070807;
+  font-family:
+    Avenir Next, Aptos, Segoe UI, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: #070807;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 12% -8%, rgba(217, 164, 65, 0.2), transparent 28rem),
+    radial-gradient(circle at 84% 0%, rgba(115, 216, 162, 0.12), transparent 30rem),
+    linear-gradient(145deg, #070807 0%, #101411 50%, #080908 100%);
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: '';
+  background:
+    radial-gradient(circle at 16% 72%, rgba(217, 164, 65, 0.11), transparent 17rem),
+    radial-gradient(circle at 80% 38%, rgba(244, 212, 139, 0.08), transparent 24rem);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #f4d48b;
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #070807;
+  background: #f4d48b;
+}
+
+input,
+select {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  color: #f4efe5;
+  background: #0d100f;
+}
+
+select option:checked {
+  color: #070807;
+  background: #f4d48b;
+}
+
+input[type='range'] {
+  accent-color: #d9a441;
+}
+
+.executive-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.026));
+  box-shadow: 0 24px 78px rgba(0, 0, 0, 0.3);
+}
+
+.executive-panel::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  content: '';
+  background: linear-gradient(90deg, transparent, rgba(244, 212, 139, 0.24), transparent);
+}
+
+.executive-panel::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background:
+    radial-gradient(circle at 16% 0%, rgba(217, 164, 65, 0.08), transparent 14rem),
+    linear-gradient(135deg, rgba(18, 23, 21, 0.45), transparent);
+}
+
+@media (max-width: 767px) {
+  .recharts-wrapper text {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
